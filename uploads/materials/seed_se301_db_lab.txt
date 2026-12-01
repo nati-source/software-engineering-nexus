@@ -1,0 +1,9 @@
+SE301 - Database Management Systems
+Lab 03: ER Modeling, Normalization (1NF -> 3NF), and InnoDB Foreign Keys
+
+Objectives:
+1. Convert a department domain narrative into an Entity-Relationship diagram.
+2. Eliminate repeating groups (1NF), partial dependencies (2NF), and transitive dependencies (3NF).
+3. Implement tables using ENGINE=InnoDB and CHARSET=utf8mb4_unicode_ci.
+4. Add composite indexes for common WHERE + ORDER BY filter queries.
+5. Verify referential integrity with ON DELETE CASCADE and ON DELETE SET NULL.

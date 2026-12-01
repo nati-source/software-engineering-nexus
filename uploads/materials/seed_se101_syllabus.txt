@@ -1,0 +1,15 @@
+SE101 - Introduction to Software Engineering
+Course Syllabus & Weekly Study Roadmap
+
+Week 1-2: Software Engineering Ethics, SDLC Overview, Git & Version Control
+Week 3-4: Requirements Elicitation, Use Cases, SRS Documentation
+Week 5-6: Software Architecture & Modular Design Principles
+Week 7: Midterm Review & Mini-Project Checkpoint
+Week 8-10: Testing Fundamentals (Unit, Integration, Black-box/White-box)
+Week 11-12: Agile Scrum Practice & Team Demo Presentations
+
+Grading Breakdown:
+- Lab Assignments & Git Workflow: 25%
+- SRS Team Deliverable: 25%
+- Midterm Exam: 20%
+- Final Exam: 30%

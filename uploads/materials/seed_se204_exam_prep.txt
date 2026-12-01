@@ -1,0 +1,7 @@
+SE204 - Data Structures & Algorithms
+Student Practice Questions for Midterm Preparation
+
+1. Compare time & space complexity of Merge Sort vs Quick Sort (best, average, worst case).
+2. Trace Dijkstra's shortest path algorithm on a weighted directed graph with 6 vertices.
+3. Implement an iterative binary search tree traversal (in-order) using an explicit stack.
+4. Explain hash collision resolution using separate chaining vs linear probing.

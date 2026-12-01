@@ -1,0 +1,17 @@
+SE202 - Object-Oriented Programming
+SOLID Principles & Design Patterns Quick Study Notes
+
+1. Single Responsibility Principle (SRP)
+   A class should have one, and only one, reason to change.
+
+2. Open/Closed Principle (OCP)
+   Software entities should be open for extension, but closed for modification.
+
+3. Liskov Substitution Principle (LSP)
+   Subtypes must be substitutable for their base types without breaking invariants.
+
+4. Interface Segregation Principle (ISP)
+   Prefer small, focused interfaces over large monolithic ones.
+
+5. Dependency Inversion Principle (DIP)
+   Depend on abstractions rather than concrete implementations.

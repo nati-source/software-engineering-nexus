@@ -163,14 +163,14 @@ $page_title = 'Project & Teammate Board';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1>Project &amp; Teammate Board</h1>
         <p>Recruit teammates for semester software projects or explore completed capstone showcases.</p>
     </div>
 </div>
 
-<div class="tabs" role="tablist">
+<div class="tabs stage-in" style="--stage-i: 1;" role="tablist">
     <a href="projects.php?tab=team_finder" class="tab-link <?= $tab === 'team_finder' ? 'active' : '' ?>">
         Team Finder
     </a>
@@ -195,12 +195,12 @@ require __DIR__ . '/includes/header.php';
             </div>
         <?php else: ?>
             <div id="projects-list" class="stack">
-                <?php foreach ($posts as $p):
+                <?php foreach ($posts as $p_idx => $p):
                     $can_manage = ($user['role'] === 'admin') || ((int) $p['author_id'] === (int) $user['id']);
                     $safe_url   = safe_external_url($p['repo_url']);
                     $filter_str = $p['title'] . ' ' . $p['tech_stack'] . ' ' . ($p['roles_needed'] ?? '') . ' ' . $p['author_name'] . ' ' . ($p['course_code'] ?? '');
                 ?>
-                    <article class="card" data-filter-item data-filter-text="<?= e($filter_str) ?>">
+                    <article class="card card-interactive scroll-stage" style="--stage-i: <?= min($p_idx, 5) ?>;" data-filter-item data-filter-text="<?= e($filter_str) ?>">
                         <div class="card-header">
                             <div>
                                 <div class="row-actions" style="margin-bottom: 0.3rem;">
@@ -282,7 +282,7 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </section>
 
-    <aside class="card">
+    <aside class="card stage-in" style="--stage-i: 2;">
         <div class="card-header">
             <h2 class="card-title">
                 <?= $tab === 'team_finder' ? 'Post a Team Finder Idea' : 'Publish Capstone Showcase' ?>

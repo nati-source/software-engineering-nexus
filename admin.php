@@ -98,6 +98,87 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('admin.php#courses');
     }
 
+    if ($action === 'edit_course') {
+        $course_id   = filter_var($_POST['course_id'] ?? 0, FILTER_VALIDATE_INT);
+        $course_code = strtoupper(trim((string) ($_POST['course_code'] ?? '')));
+        $title       = trim((string) ($_POST['title'] ?? ''));
+        $year_level  = filter_var($_POST['year_level'] ?? 0, FILTER_VALIDATE_INT);
+        $semester    = filter_var($_POST['semester'] ?? 0, FILTER_VALIDATE_INT);
+        $description = trim((string) ($_POST['description'] ?? ''));
+
+        if ($course_id === false || $course_id <= 0) {
+            set_flash('error', 'Invalid course selected.');
+            redirect('admin.php#courses');
+        }
+        if ($course_code === '' || mb_strlen($course_code) > 20) {
+            set_flash('error', 'Please enter a valid course code (max 20 characters).');
+            redirect('admin.php#courses');
+        }
+        if ($title === '' || mb_strlen($title) > 160) {
+            set_flash('error', 'Please enter a valid course title (max 160 characters).');
+            redirect('admin.php#courses');
+        }
+        if ($year_level === false || $year_level < 1 || $year_level > 5) {
+            set_flash('error', 'Course Year Level must be between 1 and 5.');
+            redirect('admin.php#courses');
+        }
+        if ($semester === false || !in_array($semester, [1, 2], true)) {
+            set_flash('error', 'Semester must be 1 or 2.');
+            redirect('admin.php#courses');
+        }
+
+        $dup = $pdo->prepare('SELECT id FROM courses WHERE course_code = ? AND id <> ? LIMIT 1');
+        $dup->execute([$course_code, $course_id]);
+        if ($dup->fetch()) {
+            set_flash('error', 'Another course already uses code ' . $course_code . '.');
+            redirect('admin.php#courses');
+        }
+
+        $upd = $pdo->prepare(
+            'UPDATE courses SET course_code = ?, title = ?, year_level = ?, semester = ?, description = ? WHERE id = ?'
+        );
+        $upd->execute([$course_code, $title, $year_level, $semester, $description !== '' ? $description : null, $course_id]);
+
+        set_flash('success', 'Course ' . $course_code . ' updated.');
+        redirect('admin.php#courses');
+    }
+
+    if ($action === 'delete_course') {
+        $course_id = filter_var($_POST['course_id'] ?? 0, FILTER_VALIDATE_INT);
+        if ($course_id === false || $course_id <= 0) {
+            set_flash('error', 'Invalid course selected.');
+            redirect('admin.php#courses');
+        }
+
+        $c_stmt = $pdo->prepare('SELECT course_code FROM courses WHERE id = ? LIMIT 1');
+        $c_stmt->execute([$course_id]);
+        $course_row = $c_stmt->fetch();
+        if (!$course_row) {
+            set_flash('error', 'Course not found.');
+            redirect('admin.php#courses');
+        }
+
+        $m_cnt = $pdo->prepare('SELECT COUNT(*) FROM materials WHERE course_id = ?');
+        $m_cnt->execute([$course_id]);
+        $materials_count = (int) $m_cnt->fetchColumn();
+
+        $q_cnt = $pdo->prepare('SELECT COUNT(*) FROM questions WHERE course_id = ?');
+        $q_cnt->execute([$course_id]);
+        $questions_count = (int) $q_cnt->fetchColumn();
+
+        if ($materials_count > 0 || $questions_count > 0) {
+            set_flash(
+                'error',
+                'Cannot delete ' . $course_row['course_code'] . ': it has ' . $materials_count . ' material(s) and ' . $questions_count . ' Q&A question(s). Remove those first.'
+            );
+            redirect('admin.php#courses');
+        }
+
+        $pdo->prepare('DELETE FROM courses WHERE id = ?')->execute([$course_id]);
+        set_flash('success', 'Course ' . $course_row['course_code'] . ' deleted.');
+        redirect('admin.php#courses');
+    }
+
     if ($action === 'post_announcement') {
         $title       = trim((string) ($_POST['title'] ?? ''));
         $body        = trim((string) ($_POST['body'] ?? ''));
@@ -191,7 +272,11 @@ $pending_materials = $pdo->query(
 )->fetchAll();
 
 $courses = $pdo->query(
-    'SELECT * FROM courses ORDER BY year_level ASC, semester ASC, course_code ASC'
+    'SELECT c.*,
+            (SELECT COUNT(*) FROM materials m WHERE m.course_id = c.id) AS material_count,
+            (SELECT COUNT(*) FROM questions q WHERE q.course_id = c.id) AS question_count
+     FROM courses c
+     ORDER BY c.year_level ASC, c.semester ASC, c.course_code ASC'
 )->fetchAll();
 
 $announcements = $pdo->query(
@@ -205,7 +290,7 @@ $page_title = 'Admin Panel';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1>Department Admin Panel</h1>
         <p>Approve members and student materials, manage SE courses, and publish targeted announcements.</p>
@@ -220,7 +305,7 @@ require __DIR__ . '/includes/header.php';
 
 <div class="stack" style="gap: 1.5rem;">
     <!-- 1. Pending User Registrations -->
-    <section id="users" class="card">
+    <section id="users" class="card stage-in" style="--stage-i: 1;">
         <div class="card-header">
             <h2 class="card-title">Pending User Registrations</h2>
             <span class="badge <?= count($pending_users) > 0 ? 'badge-pending' : 'badge-approved' ?>">
@@ -327,7 +412,7 @@ require __DIR__ . '/includes/header.php';
     </section>
 
     <!-- 2. Pending Materials -->
-    <section id="materials" class="card">
+    <section id="materials" class="card stage-in" style="--stage-i: 2;">
         <div class="card-header">
             <h2 class="card-title">Pending Student-Uploaded Materials</h2>
             <span class="badge <?= count($pending_materials) > 0 ? 'badge-pending' : 'badge-approved' ?>">
@@ -387,7 +472,7 @@ require __DIR__ . '/includes/header.php';
     </section>
 
     <!-- 3. Manage Courses -->
-    <section id="courses" class="split-layout">
+    <section id="courses" class="split-layout scroll-stage" style="--stage-i: 0;">
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title">Software Engineering Courses</h2>
@@ -400,12 +485,15 @@ require __DIR__ . '/includes/header.php';
                         <tr>
                             <th>Code</th>
                             <th>Course Title</th>
-                            <th>Year</th>
-                            <th>Sem</th>
+                            <th>Year / Sem</th>
+                            <th>Usage</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($courses as $c): ?>
+                        <?php foreach ($courses as $c):
+                            $in_use = ((int) $c['material_count'] > 0) || ((int) $c['question_count'] > 0);
+                        ?>
                             <tr>
                                 <td class="mono"><strong><?= e($c['course_code']) ?></strong></td>
                                 <td>
@@ -413,9 +501,65 @@ require __DIR__ . '/includes/header.php';
                                     <?php if (!empty($c['description'])): ?>
                                         <div class="small text-light"><?= e($c['description']) ?></div>
                                     <?php endif; ?>
+                                    <details style="margin-top: 0.45rem;">
+                                        <summary class="small" style="cursor: pointer; color: var(--primary); font-weight: 600;">Edit course</summary>
+                                        <form method="post" action="admin.php" style="margin-top: 0.6rem;">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="edit_course">
+                                            <input type="hidden" name="course_id" value="<?= (int) $c['id'] ?>">
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label>Code</label>
+                                                    <input type="text" name="course_code" class="form-control" required maxlength="20" value="<?= e($c['course_code']) ?>">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Title</label>
+                                                    <input type="text" name="title" class="form-control" required maxlength="160" value="<?= e($c['title']) ?>">
+                                                </div>
+                                            </div>
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label>Year</label>
+                                                    <select name="year_level" class="form-control" required>
+                                                        <?php foreach (YEAR_LEVEL_LABELS as $yr_num => $yr_label): ?>
+                                                            <option value="<?= $yr_num ?>" <?= (int) $c['year_level'] === $yr_num ? 'selected' : '' ?>><?= e($yr_label) ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>Semester</label>
+                                                    <select name="semester" class="form-control" required>
+                                                        <option value="1" <?= (int) $c['semester'] === 1 ? 'selected' : '' ?>>Semester 1</option>
+                                                        <option value="2" <?= (int) $c['semester'] === 2 ? 'selected' : '' ?>>Semester 2</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Description</label>
+                                                <input type="text" name="description" class="form-control" value="<?= e($c['description'] ?? '') ?>">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                                        </form>
+                                    </details>
                                 </td>
-                                <td>Year <?= (int) $c['year_level'] ?></td>
-                                <td>Sem <?= (int) $c['semester'] ?></td>
+                                <td class="small">Year <?= (int) $c['year_level'] ?> · Sem <?= (int) $c['semester'] ?></td>
+                                <td class="small text-muted">
+                                    <?= (int) $c['material_count'] ?> mat<br>
+                                    <?= (int) $c['question_count'] ?> Q&amp;A
+                                </td>
+                                <td>
+                                    <?php if ($in_use): ?>
+                                        <span class="small text-light" title="Courses with existing materials or Q&A cannot be deleted.">In use</span>
+                                    <?php else: ?>
+                                        <form method="post" action="admin.php" class="inline-form"
+                                              data-confirm="Delete unused course <?= e($c['course_code']) ?>?">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="delete_course">
+                                            <input type="hidden" name="course_id" value="<?= (int) $c['id'] ?>">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -474,7 +618,7 @@ require __DIR__ . '/includes/header.php';
     </section>
 
     <!-- 4. Targeted Announcements -->
-    <section id="announcements" class="split-layout">
+    <section id="announcements" class="split-layout scroll-stage" style="--stage-i: 1;">
         <div class="card">
             <div class="card-header">
                 <h2 class="card-title">Manage Department Announcements</h2>

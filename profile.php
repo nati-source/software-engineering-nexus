@@ -126,7 +126,7 @@ $page_title = 'My Profile';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1>My Profile</h1>
         <p>Manage your bio, technical skills<?= $is_mentor_role ? ', and mentor settings' : '' ?>.</p>
@@ -134,16 +134,20 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <div class="grid-2">
-    <section class="card">
+    <section class="card stage-in" style="--stage-i: 1;">
         <div class="card-header">
-            <h2 class="card-title">Personal Info &amp; Skills</h2>
+            <div class="row-actions" style="gap: 0.85rem;">
+                <span class="avatar-circle avatar-lg"><?= e(user_initials($user['full_name'])) ?></span>
+                <div>
+                    <h2 class="card-title"><?= e($user['full_name']) ?></h2>
+                    <div class="mono small text-muted"><?= e($user['dept_id_number']) ?></div>
+                </div>
+            </div>
             <span class="badge badge-role-<?= e($user['role']) ?>"><?= e(role_label($user['role'])) ?></span>
         </div>
 
         <div class="stack" style="margin-bottom: 1rem;">
             <div class="small text-muted">
-                <strong>Full Name:</strong> <?= e($user['full_name']) ?><br>
-                <strong>Department ID:</strong> <span class="mono"><?= e($user['dept_id_number']) ?></span><br>
                 <strong>Email:</strong> <?= e($user['email']) ?><br>
                 <?php if ($user['year_level'] !== null): ?>
                     <strong>Year Level:</strong> Year <?= (int) $user['year_level'] ?><br>
@@ -176,7 +180,7 @@ require __DIR__ . '/includes/header.php';
 
     <div class="stack">
         <?php if ($is_mentor_role && $mentor_profile !== null): ?>
-            <section class="card">
+            <section class="card stage-in" style="--stage-i: 2;">
                 <div class="card-header">
                     <h2 class="card-title">Mentor Profile Settings</h2>
                     <span class="badge <?= (int) $mentor_profile['is_accepting'] === 1 ? 'badge-approved' : 'badge-neutral' ?>">
@@ -230,7 +234,7 @@ require __DIR__ . '/includes/header.php';
             </section>
         <?php endif; ?>
 
-        <section class="card">
+        <section class="card stage-in" style="--stage-i: 3;">
             <div class="card-header">
                 <h2 class="card-title">Change Password</h2>
             </div>

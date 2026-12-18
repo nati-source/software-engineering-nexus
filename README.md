@@ -60,8 +60,10 @@ All seeded accounts below are pre-approved (plus 1 pending sample student `sara.
 4. **Import the schema & seed data:**
    - Select the `se_dept_hub` database in phpMyAdmin.
    - Open the **Import** tab and choose `database/schema.sql`. Click **Go**.
-5. **Check `config/db.php`:**
-   - The defaults in `config/db.php` are already configured for XAMPP (`localhost`, `se_dept_hub`, `root`, `''`).
+5. **Check `config/db.php` (or optional `config/db.local.php`):**
+   - The defaults in `config/db.php` are configured for standard XAMPP (`localhost`, `se_dept_hub`, `root`, `''`).
+   - If your local XAMPP MySQL runs on a custom port (e.g., `3307`), create `config/db.local.php` (gitignored) to override `$db_host = '127.0.0.1:3307';`.
+   - When developing from the workspace folder, run `.\sync_xampp.ps1` to sync `htdocs/` changes to `C:\xampp\htdocs\se-dept-hub\` without overwriting local uploaded files.
 6. **Open in browser:**
    - Visit `http://localhost/se-dept-hub/` (or `http://localhost/` if placed directly in `C:\xampp\htdocs\`).
 
@@ -76,7 +78,7 @@ All seeded accounts below are pre-approved (plus 1 pending sample student `sara.
    - Open **phpMyAdmin** from vPanel -> click **Connect Now** for your database.
    - Verify the database is selected, go to **Import**, upload `database/schema.sql`, and click **Go** (`schema.sql` contains no `CREATE DATABASE` statements so it imports cleanly on InfinityFree).
 3. **Configure `config/db.php`:**
-   - Edit the 4 credential lines inside `htdocs/config/db.php`:
+   - Edit the 4 credential lines inside `htdocs/config/db.php` (and do **not** upload any local `config/db.local.php` override unless it contains your InfinityFree credentials):
      ```php
      $db_host = 'sqlXXX.infinityfree.com';
      $db_name = 'if0_XXXXXXXX_sedepthub';

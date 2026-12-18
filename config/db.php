@@ -22,11 +22,16 @@ function get_pdo(): PDO
     // ------------------------------------------------------------------
     // Database Credentials (4 lines to change for InfinityFree deployment)
     // ------------------------------------------------------------------
-    $db_host = '127.0.0.1:3307'; // Standard XAMPP: 'localhost' | Custom port: '127.0.0.1:3307' | InfinityFree: 'sql305.infinityfree.com'
-    $db_name = 'se_dept_hub';    // InfinityFree example: 'if0_12345678_sedepthub'
-    $db_user = 'root';           // InfinityFree example: 'if0_12345678'
-    $db_pass = '';               // InfinityFree example: 'your_vpanel_password'
+    $db_host = '127.0.0.1:3307';     // InfinityFree example: 'sql305.infinityfree.com'
+    $db_name = 'se_dept_hub';   // InfinityFree example: 'if0_12345678_sedepthub'
+    $db_user = 'root';          // InfinityFree example: 'if0_12345678'
+    $db_pass = '12345natiman@cr7';              // InfinityFree example: 'your_vpanel_password'
     // ------------------------------------------------------------------
+
+    // Optional gitignored override (e.g., local XAMPP port 3307 or production secrets)
+    if (is_file(__DIR__ . '/db.local.php')) {
+        require __DIR__ . '/db.local.php';
+    }
 
     $db_charset = 'utf8mb4';
     if (str_contains($db_host, ':')) {

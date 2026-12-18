@@ -86,69 +86,80 @@ $page_title = 'Dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<section class="welcome-banner stage-in" style="--stage-i: 0;">
     <div>
-        <h1>Welcome, <?= e($user['full_name']) ?></h1>
-        <p>
-            <span class="badge badge-role-<?= e($user['role']) ?>"><?= e(role_label($user['role'])) ?></span>
-            <?php if ($user['year_level'] !== null): ?>
-                &middot; Year <?= (int) $user['year_level'] ?>
-            <?php endif; ?>
-            &middot; ID: <span class="mono"><?= e($user['dept_id_number']) ?></span>
-        </p>
+        <div class="row-actions">
+            <span class="badge badge-pinned"><?= e(role_label($user['role'])) ?><?= $user['year_level'] !== null ? ' · Year ' . (int) $user['year_level'] : '' ?></span>
+            <span class="mono small text-muted"><?= e($user['dept_id_number']) ?></span>
+        </div>
+        <h1>Welcome back, <?= e($user['full_name']) ?></h1>
+        <p class="text-muted small" style="margin: 0;">SE Department Hub &middot; Software Engineering Portal</p>
     </div>
     <div class="row-actions">
-        <a href="materials.php" class="btn btn-primary btn-sm">Browse Materials</a>
-        <a href="mentorship.php" class="btn btn-outline btn-sm">Find a Mentor</a>
-        <a href="qa.php" class="btn btn-outline btn-sm">Ask Q&amp;A</a>
+        <a href="materials.php" class="btn btn-primary btn-sm"><?= ui_icon('book', 15) ?> Browse Materials</a>
+        <a href="mentorship.php" class="btn btn-outline btn-sm"><?= ui_icon('users', 15) ?> Find a Mentor</a>
+        <a href="qa.php" class="btn btn-outline btn-sm"><?= ui_icon('forum', 15) ?> Ask Q&amp;A</a>
     </div>
-</div>
+</section>
 
 <?php if ($user['role'] === 'admin' && ($pending_users_count > 0 || $pending_materials_count > 0)): ?>
-    <div class="alert alert-warning">
+    <div class="alert alert-warning stage-in" style="--stage-i: 1;">
         <span>
-            Admin Action Needed: <strong><?= $pending_users_count ?></strong> pending user registration(s) and
-            <strong><?= $pending_materials_count ?></strong> pending material upload(s) awaiting review.
+            Admin Action Needed: <strong class="tabular-nums"><?= $pending_users_count ?></strong> pending user registration(s) and
+            <strong class="tabular-nums"><?= $pending_materials_count ?></strong> pending material upload(s) awaiting review.
         </span>
         <a href="admin.php" class="btn btn-primary btn-sm">Open Admin Panel</a>
     </div>
 <?php endif; ?>
 
 <section class="stats-grid" aria-label="Department Summary Statistics">
-    <div class="stat-card">
-        <div class="stat-label">Approved Materials</div>
-        <div class="stat-value"><?= $approved_materials_count ?></div>
+    <div class="stat-card stage-in" style="--stage-i: 1;">
+        <div class="stat-head">
+            <span class="stat-label">Approved Materials</span>
+            <span class="stat-icon"><?= ui_icon('book', 20) ?></span>
+        </div>
+        <div class="stat-value" data-countup><?= $approved_materials_count ?></div>
         <div class="stat-sub"><a href="materials.php">View course library &rarr;</a></div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">Active Mentors</div>
-        <div class="stat-value"><?= $accepting_mentors_count ?></div>
+    <div class="stat-card stage-in" style="--stage-i: 2;">
+        <div class="stat-head">
+            <span class="stat-label">Active Mentors</span>
+            <span class="stat-icon"><?= ui_icon('users', 20) ?></span>
+        </div>
+        <div class="stat-value" data-countup><?= $accepting_mentors_count ?></div>
         <div class="stat-sub"><a href="mentorship.php">Browse directory &rarr;</a></div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">Unresolved Q&amp;A</div>
-        <div class="stat-value"><?= $open_questions_count ?></div>
+    <div class="stat-card stage-in" style="--stage-i: 3;">
+        <div class="stat-head">
+            <span class="stat-label">Unresolved Q&amp;A</span>
+            <span class="stat-icon"><?= ui_icon('forum', 20) ?></span>
+        </div>
+        <div class="stat-value" data-countup><?= $open_questions_count ?></div>
         <div class="stat-sub"><a href="qa.php?status=unresolved">Help answer peers &rarr;</a></div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">Open Project Teams</div>
-        <div class="stat-value"><?= $open_projects_count ?></div>
+    <div class="stat-card stage-in" style="--stage-i: 4;">
+        <div class="stat-head">
+            <span class="stat-label">Open Project Teams</span>
+            <span class="stat-icon"><?= ui_icon('code', 20) ?></span>
+        </div>
+        <div class="stat-value" data-countup><?= $open_projects_count ?></div>
         <div class="stat-sub"><a href="projects.php?tab=team_finder">Find teammates &rarr;</a></div>
     </div>
 </section>
 
 <div class="split-layout">
     <section>
-        <h2 class="section-title">Department Noticeboard</h2>
+        <h2 class="section-title stage-in" style="--stage-i: 2;">Department Noticeboard</h2>
         <?php if (empty($announcements)): ?>
-            <div class="empty-state">
+            <div class="empty-state stage-in" style="--stage-i: 3;">
                 <strong>No announcements for your role or year level right now.</strong>
                 <p>Department notices posted by admins will appear here.</p>
             </div>
         <?php else: ?>
             <div class="stack">
-                <?php foreach ($announcements as $ann): ?>
-                    <article class="card <?= (int) $ann['is_pinned'] === 1 ? 'card-pinned' : '' ?>">
+                <?php foreach ($announcements as $ann_idx => $ann): ?>
+                    <article class="card card-interactive scroll-stage <?= (int) $ann['is_pinned'] === 1 ? 'card-pinned' : '' ?>"
+                             style="--stage-i: <?= min($ann_idx, 6) ?>;">
                         <div class="card-header">
                             <div>
                                 <h3 class="card-title"><?= e($ann['title']) ?></h3>
@@ -160,7 +171,7 @@ require __DIR__ . '/includes/header.php';
                             </div>
                             <div class="row-actions">
                                 <?php if ((int) $ann['is_pinned'] === 1): ?>
-                                    <span class="badge badge-pinned">Pinned</span>
+                                    <span class="badge badge-pinned"><?= ui_icon('pin', 12) ?> Pinned</span>
                                 <?php endif; ?>
                                 <span class="badge badge-type">
                                     <?= $ann['target_role'] === 'all' ? 'All Roles' : e(role_label($ann['target_role'])) ?>
@@ -176,7 +187,7 @@ require __DIR__ . '/includes/header.php';
     </section>
 
     <aside class="stack">
-        <div class="card">
+        <div class="card stage-in" style="--stage-i: 3;">
             <div class="card-header">
                 <h2 class="card-title">Recent Approved Materials</h2>
                 <a href="materials.php" class="small">View all</a>
@@ -186,7 +197,7 @@ require __DIR__ . '/includes/header.php';
             <?php else: ?>
                 <div class="stack">
                     <?php foreach ($recent_materials as $mat): ?>
-                        <div class="card" style="padding: 0.85rem;">
+                        <div class="card" style="padding: 0.85rem; background-color: var(--bg-surface-low);">
                             <div class="row-actions" style="justify-content: space-between; margin-bottom: 0.25rem;">
                                 <span class="mono small"><strong><?= e($mat['course_code']) ?></strong> · Y<?= (int) $mat['year_level'] ?></span>
                                 <?php if ((int) $mat['is_official'] === 1): ?>
@@ -194,18 +205,20 @@ require __DIR__ . '/includes/header.php';
                                 <?php endif; ?>
                             </div>
                             <div style="font-weight: 600; font-size: 0.94rem;"><?= e($mat['title']) ?></div>
-                            <div class="small text-muted" style="margin: 0.2rem 0 0.5rem;">
+                            <div class="small text-muted tabular-nums" style="margin: 0.2rem 0 0.55rem;">
                                 <?= e(material_type_label($mat['material_type'])) ?> &middot; <?= e(format_bytes((int) $mat['file_size_bytes'])) ?>
                                 &middot; <?= (int) $mat['download_count'] ?> downloads
                             </div>
-                            <a href="download.php?id=<?= (int) $mat['id'] ?>" class="btn btn-outline btn-sm">Download</a>
+                            <a href="download.php?id=<?= (int) $mat['id'] ?>" class="btn btn-outline btn-sm">
+                                <?= ui_icon('download', 14) ?> Download
+                            </a>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>
 
-        <div class="card">
+        <div class="card stage-in" style="--stage-i: 4;">
             <div class="card-header">
                 <h2 class="card-title">Open Course Questions</h2>
                 <a href="qa.php" class="small">Open Q&amp;A</a>

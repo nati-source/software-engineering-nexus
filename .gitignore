@@ -1,0 +1,12 @@
+# Local-only DB credential overrides (never commit real passwords)
+config/db.local.php
+
+# Ignore user-uploaded files while preserving starter seed files
+uploads/materials/*
+!uploads/materials/seed_*.txt
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

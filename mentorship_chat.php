@@ -88,7 +88,7 @@ $page_title = 'Mentorship Thread';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1><?= e($req['topic']) ?></h1>
         <p>
@@ -103,7 +103,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<div class="card">
+<div class="card stage-in" style="--stage-i: 1;">
     <div style="margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
         <div class="small text-muted"><strong>Initial Request:</strong></div>
         <p style="margin: 0.25rem 0 0;"><?= nl2br(e($req['message'])) ?></p>
@@ -121,10 +121,11 @@ require __DIR__ . '/includes/header.php';
                 <p>Send the first follow-up message below to coordinate your session.</p>
             </div>
         <?php else: ?>
-            <?php foreach ($messages as $msg):
+            <?php foreach ($messages as $msg_idx => $msg):
                 $is_self = ((int) $msg['sender_id'] === (int) $user['id']);
             ?>
-                <div class="chat-bubble <?= $is_self ? 'chat-bubble-self' : 'chat-bubble-other' ?>">
+                <div class="chat-bubble stage-slide <?= $is_self ? 'chat-bubble-self' : 'chat-bubble-other' ?>"
+                     style="--stage-i: <?= min($msg_idx, 8) ?>;">
                     <div class="chat-meta">
                         <strong><?= e($is_self ? 'You' : $msg['sender_name']) ?></strong>
                         <span class="badge badge-role-<?= e($msg['sender_role']) ?>"><?= e(role_label($msg['sender_role'])) ?></span>

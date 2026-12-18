@@ -167,6 +167,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('mentorship.php');
     }
 
+    if ($action === 'cancel_request') {
+        $request_id = filter_var($_POST['request_id'] ?? 0, FILTER_VALIDATE_INT);
+        if ($request_id === false || $request_id <= 0) {
+            set_flash('error', 'Invalid mentorship request ID.');
+            redirect('mentorship.php');
+        }
+
+        $del = $pdo->prepare(
+            "DELETE FROM mentorship_requests
+             WHERE id = ? AND mentee_id = ? AND status = 'pending'"
+        );
+        $del->execute([$request_id, (int) $user['id']]);
+
+        if ($del->rowCount() > 0) {
+            set_flash('info', 'Pending mentorship request withdrawn.');
+        } else {
+            set_flash('error', 'Request not found or can no longer be cancelled.');
+        }
+        redirect('mentorship.php');
+    }
+
     set_flash('error', 'Invalid mentorship operation.');
     redirect('mentorship.php');
 }
@@ -222,7 +243,7 @@ $page_title = 'Mentorship';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1>SE Mentorship Hub</h1>
         <p>Connect with Software Engineering teachers and senior mentors for academic &amp; project guidance.</p>
@@ -233,7 +254,7 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <?php if ($is_mentor_role): ?>
-    <section class="card" style="margin-bottom: 1.5rem;">
+    <section class="card stage-in" style="margin-bottom: 1.5rem; --stage-i: 1;">
         <div class="card-header">
             <h2 class="card-title">Incoming Mentorship Requests</h2>
             <span class="badge badge-neutral"><?= count($incoming_requests) ?> total</span>
@@ -308,7 +329,7 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <?php if (!empty($outgoing_requests)): ?>
-    <section class="card" style="margin-bottom: 1.5rem;">
+    <section class="card stage-in" style="margin-bottom: 1.5rem; --stage-i: 2;">
         <div class="card-header">
             <h2 class="card-title">My Sent Mentorship Requests</h2>
         </div>
@@ -321,7 +342,7 @@ require __DIR__ . '/includes/header.php';
                         <th>Preferred Slot</th>
                         <th>Status</th>
                         <th>Mentor Reply</th>
-                        <th>Thread</th>
+                        <th>Thread / Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -340,6 +361,14 @@ require __DIR__ . '/includes/header.php';
                                     <a href="mentorship_chat.php?id=<?= (int) $out['id'] ?>" class="btn btn-primary btn-sm">
                                         <?= $out['status'] === 'accepted' ? 'Open Chat' : 'View Archive' ?>
                                     </a>
+                                <?php elseif ($out['status'] === 'pending'): ?>
+                                    <form method="post" action="mentorship.php" class="inline-form"
+                                          data-confirm="Withdraw this pending mentorship request?">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="cancel_request">
+                                        <input type="hidden" name="request_id" value="<?= (int) $out['id'] ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                    </form>
                                 <?php else: ?>
                                     <span class="small text-light">—</span>
                                 <?php endif; ?>
@@ -375,22 +404,25 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php else: ?>
         <div id="mentor-directory-grid" class="grid-2">
-            <?php foreach ($mentors as $m):
+            <?php $m_idx = 0; foreach ($mentors as $m):
                 $accepted = (int) $m['accepted_count'];
                 $max      = (int) $m['max_mentees'];
                 $has_slot = ((int) $m['is_accepting'] === 1) && ($accepted < $max);
                 $is_self  = ((int) $m['id'] === (int) $user['id']);
                 $filter_blob = $m['full_name'] . ' ' . $m['specialty_tracks'] . ' ' . ($m['skills'] ?? '') . ' ' . role_label($m['role']);
             ?>
-                <article class="card" data-filter-item data-filter-text="<?= e($filter_blob) ?>">
+                <article class="card card-interactive scroll-stage" style="--stage-i: <?= min($m_idx++, 5) ?>;" data-filter-item data-filter-text="<?= e($filter_blob) ?>">
                     <div class="card-header">
-                        <div>
-                            <h3 class="card-title"><?= e($m['full_name']) ?></h3>
-                            <div class="card-meta">
-                                <span class="badge badge-role-<?= e($m['role']) ?>"><?= e(role_label($m['role'])) ?></span>
-                                <?php if ($m['year_level'] !== null): ?>
-                                    <span>Year <?= (int) $m['year_level'] ?></span>
-                                <?php endif; ?>
+                        <div class="row-actions" style="gap: 0.75rem;">
+                            <span class="avatar-circle"><?= e(user_initials($m['full_name'])) ?></span>
+                            <div>
+                                <h3 class="card-title"><?= e($m['full_name']) ?></h3>
+                                <div class="card-meta">
+                                    <span class="badge badge-role-<?= e($m['role']) ?>"><?= e(role_label($m['role'])) ?></span>
+                                    <?php if ($m['year_level'] !== null): ?>
+                                        <span>Year <?= (int) $m['year_level'] ?></span>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         </div>
                         <div style="text-align: right;">

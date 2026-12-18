@@ -234,14 +234,14 @@ $page_title = 'Course Materials';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="page-header">
+<div class="page-header stage-in" style="--stage-i: 0;">
     <div>
         <h1>Course Material Hub</h1>
         <p>Organized by Year Level &rarr; Course &rarr; Material Type. Max upload size: 5 MB.</p>
     </div>
 </div>
 
-<form method="get" action="materials.php" class="filter-bar">
+<form method="get" action="materials.php" class="filter-bar stage-in" style="--stage-i: 1;">
     <div class="filter-grid">
         <div>
             <label for="filter-year">Year Level</label>
@@ -396,11 +396,11 @@ require __DIR__ . '/includes/header.php';
                 <p>Try clearing filters or upload the first verified study resource for this course.</p>
             </div>
         <?php else: ?>
-            <?php foreach ($grouped as $year_num => $course_groups): ?>
+            <?php $mat_stage = 0; foreach ($grouped as $year_num => $course_groups): ?>
                 <div class="stack">
-                    <h2 class="section-title" style="margin-bottom: 0;">Year <?= (int) $year_num ?> Resources</h2>
+                    <h2 class="section-title scroll-stage" style="margin-bottom: 0; --stage-i: 0;">Year <?= (int) $year_num ?> Resources</h2>
                     <?php foreach ($course_groups as $course_heading => $items): ?>
-                        <div class="card">
+                        <div class="card card-interactive scroll-stage" style="--stage-i: <?= min($mat_stage++, 5) ?>;">
                             <div class="card-header">
                                 <h3 class="card-title"><?= e($course_heading) ?></h3>
                                 <span class="badge badge-neutral"><?= count($items) ?> file(s)</span>
@@ -419,7 +419,7 @@ require __DIR__ . '/includes/header.php';
                                             </div>
                                             <div class="row-actions">
                                                 <a href="download.php?id=<?= (int) $mat['id'] ?>" class="btn btn-accent btn-sm">
-                                                    Download
+                                                    <?= ui_icon('download', 14) ?> Download
                                                 </a>
                                                 <?php if ($user['role'] === 'admin' || (int) $mat['uploaded_by'] === (int) $user['id']): ?>
                                                     <form method="post" action="materials.php" class="inline-form"
@@ -457,9 +457,9 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </section>
 
-    <aside class="card">
+    <aside class="card stage-in" style="--stage-i: 2;">
         <div class="card-header">
-            <h2 class="card-title">Upload Course Material</h2>
+            <h2 class="card-title"><?= ui_icon('upload', 18) ?> Upload Course Material</h2>
         </div>
 
         <p class="small text-muted">

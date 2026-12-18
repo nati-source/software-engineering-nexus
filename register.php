@@ -1,6 +1,6 @@
 <?php
 /**
- * Department Account Registration (register.php)
+ * Department Account Registration (register.php) — Se Nexus Split Auth Card
  *
  * Flow:
  * 1. Redirect authenticated users to dashboard.php.
@@ -134,12 +134,40 @@ $page_title = 'Register';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<div class="auth-wrapper">
-    <div class="card">
+<section class="auth-split stage-in" style="--stage-i: 0;">
+    <div class="auth-visual-panel">
+        <img src="assets/img/wcu-campus-gate.jpg" alt="Wachemo University Main Campus Gate" class="auth-bg-img">
+        <div class="auth-brand-lockup stage-slide" style="--stage-i: 1;">
+            <div class="auth-brand-crest">
+                <img src="assets/img/wcu-crest.png" alt="Wachemo University Crest">
+            </div>
+            <div>
+                <strong style="font-size: 1.15rem; display: block;">Se Nexus</strong>
+                <span class="small" style="opacity: 0.85;">Department Onboarding</span>
+            </div>
+        </div>
+
+        <div class="stage-in" style="--stage-i: 2;">
+            <span class="badge badge-pinned" style="margin-bottom: 0.65rem;">Admin Verified Access</span>
+            <h2 style="margin: 0 0 0.45rem; font-family: var(--font-display); font-size: 1.45rem;">
+                Create Your Department Account
+            </h2>
+            <p class="small" style="margin: 0; opacity: 0.9;">
+                Register with your Software Engineering student or staff ID. Accounts remain pending until approved by a Department Admin.
+            </p>
+            <ul class="auth-visual-list">
+                <li><?= ui_icon('check', 16) ?> Students (Year 1&ndash;5), Senior Mentors &amp; Teachers</li>
+                <li><?= ui_icon('check', 16) ?> Mentor profiles auto-initialized for mentors/faculty</li>
+                <li><?= ui_icon('check', 16) ?> Instant access to materials &amp; Q&amp;A once approved</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="auth-form-panel stage-in" style="--stage-i: 1;">
         <div class="card-header">
             <div>
-                <h1 class="card-title">Request SE Department Account</h1>
-                <p class="text-muted small">New accounts require Department Admin approval before login.</p>
+                <h1 class="card-title" style="font-size: 1.45rem;">Request SE Account</h1>
+                <p class="text-muted small" style="margin: 0.2rem 0 0;">All fields marked below are verified by Department Admins.</p>
             </div>
         </div>
 
@@ -167,7 +195,7 @@ require __DIR__ . '/includes/header.php';
             <div class="form-row">
                 <div class="form-group">
                     <label for="reg-dept-id">Department / Staff ID</label>
-                    <input type="text" id="reg-dept-id" name="dept_id_number" class="form-control"
+                    <input type="text" id="reg-dept-id" name="dept_id_number" class="form-control mono"
                            value="<?= e($form['dept_id_number']) ?>" required maxlength="40" placeholder="e.g., SE-2024-0142">
                 </div>
 
@@ -205,25 +233,41 @@ require __DIR__ . '/includes/header.php';
             <div class="form-row">
                 <div class="form-group">
                     <label for="reg-password">Password</label>
-                    <input type="password" id="reg-password" name="password" class="form-control"
-                           required minlength="8" placeholder="At least 8 characters">
+                    <div class="input-icon-wrap has-right-btn">
+                        <span class="input-icon-left"><?= ui_icon('lock', 17) ?></span>
+                        <input type="password" id="reg-password" name="password" class="form-control"
+                               required minlength="8" placeholder="At least 8 characters">
+                        <button type="button" class="input-action-right" data-toggle-password="reg-password" aria-label="Show password">
+                            <span data-eye-show><?= ui_icon('eye', 17) ?></span>
+                            <span data-eye-hide class="is-hidden"><?= ui_icon('eye_off', 17) ?></span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="reg-password-confirm">Confirm Password</label>
-                    <input type="password" id="reg-password-confirm" name="password_confirm" class="form-control"
-                           required minlength="8" placeholder="Re-enter password">
+                    <div class="input-icon-wrap has-right-btn">
+                        <span class="input-icon-left"><?= ui_icon('lock', 17) ?></span>
+                        <input type="password" id="reg-password-confirm" name="password_confirm" class="form-control"
+                               required minlength="8" placeholder="Re-enter password">
+                        <button type="button" class="input-action-right" data-toggle-password="reg-password-confirm" aria-label="Show confirm password">
+                            <span data-eye-show><?= ui_icon('eye', 17) ?></span>
+                            <span data-eye-hide class="is-hidden"><?= ui_icon('eye_off', 17) ?></span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Submit Registration</button>
+            <button type="submit" class="btn btn-primary btn-block">
+                <?= ui_icon('user_plus', 18) ?> Submit Registration
+            </button>
         </form>
 
         <div class="card-footer">
             <span class="small text-muted">Already approved?</span>
-            <a href="login.php" class="small">Sign in here &rarr;</a>
+            <a href="login.php" class="btn btn-outline btn-sm">Sign in here &rarr;</a>
         </div>
     </div>
-</div>
+</section>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initAlertDismiss();
     initPasswordToggles();
     initRegisterForm();
+    initProfilePasswordFeedback();
     initUploadValidation();
     initLiveFilters();
     initConfirmPrompts();
@@ -292,6 +293,35 @@ function initRegisterForm() {
     }
 }
 
+
+function initProfilePasswordFeedback() {
+    var newPassword = document.getElementById('new-password');
+    var confirmPassword = document.getElementById('confirm-password');
+    var feedback = document.getElementById('profile-password-feedback');
+
+    if (!newPassword || !confirmPassword || !feedback) {
+        return;
+    }
+
+    var updateFeedback = function () {
+        if (confirmPassword.value === '') {
+            feedback.textContent = '';
+            feedback.classList.add('is-hidden');
+            return;
+        }
+
+        if (newPassword.value !== confirmPassword.value) {
+            feedback.textContent = 'New passwords do not match.';
+            feedback.classList.remove('is-hidden');
+        } else {
+            feedback.textContent = 'Passwords match.';
+            feedback.classList.remove('is-hidden');
+        }
+    };
+
+    newPassword.addEventListener('input', updateFeedback);
+    confirmPassword.addEventListener('input', updateFeedback);
+}
 
 function initUploadValidation() {
     var form = document.querySelector('[data-upload-form]');

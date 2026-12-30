@@ -258,7 +258,11 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-outline">Update Password</button>
+                <div id="profile-password-feedback"
+     class="form-help is-hidden"
+     role="status"
+     aria-live="polite">
+</div>
             </form>
         </section>
     </div>

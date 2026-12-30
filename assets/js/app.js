@@ -195,6 +195,7 @@ function initPasswordToggles() {
     });
 }
 
+
 function initRegisterForm() {
     var roleSelect = document.getElementById('reg-role');
     var yearGroup = document.getElementById('year-level-group');
@@ -202,9 +203,11 @@ function initRegisterForm() {
     var yearNote = document.getElementById('year-level-note');
     var regForm = document.getElementById('register-form');
 
+    // Existing role and year-level functionality
     if (roleSelect && yearGroup && yearSelect) {
         var syncYearField = function () {
             var role = roleSelect.value;
+
             if (role === 'teacher') {
                 yearGroup.classList.add('is-hidden');
                 yearSelect.required = false;
@@ -212,21 +215,57 @@ function initRegisterForm() {
             } else if (role === 'senior_mentor') {
                 yearGroup.classList.remove('is-hidden');
                 yearSelect.required = false;
+
                 if (yearNote) {
-                    yearNote.textContent = 'Optional for senior mentors (typically Year 4 or 5).';
+                    yearNote.textContent =
+                        'Optional for senior mentors (typically Year 4 or 5).';
                 }
             } else {
                 yearGroup.classList.remove('is-hidden');
                 yearSelect.required = true;
+
                 if (yearNote) {
-                    yearNote.textContent = 'Required for students (Year 1 to Year 5).';
+                    yearNote.textContent =
+                        'Required for students (Year 1 to Year 5).';
                 }
             }
         };
+
         roleSelect.addEventListener('change', syncYearField);
         syncYearField();
     }
 
+    // New: password feedback while typing
+    var livePass = document.getElementById('reg-password');
+    var liveConfirmPass = document.getElementById('reg-password-confirm');
+    var liveErrorBox = document.getElementById('reg-client-error');
+
+    var updatePasswordFeedback = function () {
+        if (!livePass || !liveConfirmPass || !liveErrorBox) {
+            return;
+        }
+
+        if (liveConfirmPass.value === '') {
+            liveErrorBox.textContent = '';
+            liveErrorBox.classList.add('is-hidden');
+            return;
+        }
+
+        if (livePass.value !== liveConfirmPass.value) {
+            liveErrorBox.textContent = 'Passwords do not match.';
+            liveErrorBox.classList.remove('is-hidden');
+        } else {
+            liveErrorBox.textContent = '';
+            liveErrorBox.classList.add('is-hidden');
+        }
+    };
+
+    if (livePass && liveConfirmPass) {
+        livePass.addEventListener('input', updatePasswordFeedback);
+        liveConfirmPass.addEventListener('input', updatePasswordFeedback);
+    }
+
+    // Existing: validate passwords when submitting the form
     if (regForm) {
         regForm.addEventListener('submit', function (event) {
             var pass = document.getElementById('reg-password');
@@ -240,15 +279,19 @@ function initRegisterForm() {
 
             if (pass && confirmPass && pass.value !== confirmPass.value) {
                 event.preventDefault();
+
                 if (errorBox) {
-                    errorBox.textContent = 'Passwords do not match. Please re-enter them carefully.';
+                    errorBox.textContent =
+                        'Passwords do not match. Please re-enter them carefully.';
                     errorBox.classList.remove('is-hidden');
                 }
+
                 confirmPass.focus();
             }
         });
     }
 }
+
 
 function initUploadValidation() {
     var form = document.querySelector('[data-upload-form]');

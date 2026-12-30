@@ -279,12 +279,14 @@ require __DIR__ . '/includes/header.php';
             </select>
         </div>
 
-        <div>
+           <div>
             <label for="filter-q">Keyword Search</label>
             <input type="text" id="filter-q" name="q" class="form-control"
-                   value="<?= e($search_q) ?>" placeholder="Title, topic, or course code...">
+                   value="<?= e($search_q) ?>"
+                   placeholder="Title, topic, or course code..."
+                   data-live-filter="[data-material-results]"
+                   data-empty-notice="[data-material-live-empty]">
         </div>
-
         <div class="row-actions">
             <button type="submit" class="btn btn-primary">Filter</button>
             <a href="materials.php" class="btn btn-outline">Reset</a>
@@ -293,7 +295,13 @@ require __DIR__ . '/includes/header.php';
 </form>
 
 <div class="split-layout">
-    <section class="stack">
+    <section class="stack" data-material-results>
+
+    <div class="empty-state is-hidden"
+     data-material-live-empty>
+    <strong>No materials match your search.</strong>
+    <p>Try another keyword.</p>
+</div>
         <?php if (!empty($pending_reviews)): ?>
             <div class="card card-pinned">
                 <div class="card-header">
@@ -408,7 +416,8 @@ require __DIR__ . '/includes/header.php';
 
                             <div class="stack">
                                 <?php foreach ($items as $mat): ?>
-                                    <div style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+                                    <div data-filter-item
+                                             style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
                                         <div class="row-actions" style="justify-content: space-between;">
                                             <div class="row-actions">
                                                 <strong><?= e($mat['title']) ?></strong>

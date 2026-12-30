@@ -366,6 +366,21 @@ require __DIR__ . '/includes/header.php';
                 View All Department Accounts (<?= count($all_users) ?>)
             </summary>
             <div class="table-responsive" style="margin-top: 0.75rem;">
+
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+    <label for="admin-user-search">Search Department Accounts</label>
+    <input type="search"
+           id="admin-user-search"
+           class="form-control"
+           placeholder="Search by name, email, or department ID..."
+           data-live-filter="tbody[data-admin-user-results]"
+           data-empty-notice="[data-admin-users-empty]">
+</div>
+
+<div class="empty-state is-hidden" data-admin-users-empty>
+    <strong>No accounts match your search.</strong>
+    <p>Try another name, email, or department ID.</p>
+</div>
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -377,9 +392,9 @@ require __DIR__ . '/includes/header.php';
                             <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                  <tbody data-admin-user-results>
                         <?php foreach ($all_users as $u): ?>
-                            <tr>
+                        <tr data-filter-item>
                                 <td><?= e($u['full_name']) ?></td>
                                 <td class="mono small"><?= e($u['dept_id_number']) ?></td>
                                 <td class="small"><?= e($u['email']) ?></td>
